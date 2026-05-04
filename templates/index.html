@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic-Tac-Toe</title>
+  <style>
+    :root {
+      --bg: #f7efe5;
+      --panel: #fff9f0;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #c2410c;
+      --line: #d6c6ae;
+      --x: #b91c1c;
+      --o: #0f766e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 20%, #fde68a66 0, #fde68a00 30%),
+        radial-gradient(circle at 90% 85%, #fdba7466 0, #fdba7400 35%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: min(760px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 26px rgba(31, 41, 55, 0.15);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .message {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(72px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cell {
+      min-height: 80px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #ffffff;
+      font-size: 2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .cell:hover:enabled {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .cell:disabled {
+      cursor: not-allowed;
+      background: #f8f2e8;
+    }
+
+    .x { color: var(--x); }
+    .o { color: var(--o); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    button.control {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.control.secondary {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .records {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .record {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Tic-Tac-Toe</h1>
+    <p class="message">{{ message }}</p>
+
+    <section class="board" aria-label="Tic-Tac-Toe board">
+      {% for key in ['a1', 'b1', 'c1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3'] %}
+      <form method="post">
+        <input type="hidden" name="action" value="move">
+        <input type="hidden" name="move" value="{{ key }}">
+        <button
+          class="cell {% if board[key] == 'X' %}x{% elif board[key] == 'O' %}o{% endif %}"
+          type="submit"
+          {% if not session_active or board[key] or winner or tie %}disabled{% endif %}
+          aria-label="Cell {{ key|upper }}"
+        >
+          {{ board[key] or '' }}
+        </button>
+      </form>
+      {% endfor %}
+    </section>
+
+    <section class="controls">
+      {% if winner or tie %}
+      <form method="post">
+        <input type="hidden" name="action" value="play_again">
+        <button class="control" type="submit">Play Again</button>
+      </form>
+      {% endif %}
+
+      <form method="post">
+        <input type="hidden" name="action" value="quit">
+        <button class="control secondary" type="submit">End Session</button>
+      </form>
+
+      <form action="/reset" method="post">
+        <button class="control secondary" type="submit">Reset Board</button>
+      </form>
+    </section>
+
+    <section class="records" aria-label="Records">
+      <article class="record">
+        <strong>Player X</strong><br>
+        Wins: {{ records['X']['wins'] }}<br>
+        Losses: {{ records['X']['losses'] }}
+      </article>
+      <article class="record">
+        <strong>Player O</strong><br>
+        Wins: {{ records['O']['wins'] }}<br>
+        Losses: {{ records['O']['losses'] }}
+      </article>
+    </section>
+  </main>
+</body>
+</html>
